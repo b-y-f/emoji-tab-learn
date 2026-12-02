@@ -84,116 +84,150 @@ const FEATURED_HEXCODES = [
   "1F9F8",  // teddy bear
 ];
 
+// Sounds toddlers imitate first; spoken after the word when browsing and after a correct answer.
+const SOUNDS = new Map([
+  ["1F436", "汪汪", "woof woof"], ["1F415", "汪汪", "woof woof"],
+  ["1F431", "喵喵", "meow"], ["1F408", "喵喵", "meow"],
+  ["1F42E", "哞哞", "moo"], ["1F404", "哞哞", "moo"],
+  ["1F437", "哼哼", "oink oink"], ["1F416", "哼哼", "oink oink"],
+  ["1F434", "咴咴", "neigh"], ["1F40E", "咴咴", "neigh"],
+  ["1F42D", "吱吱", "squeak squeak"], ["1F401", "吱吱", "squeak squeak"],
+  ["1F981", "嗷呜", "roar"], ["1F42F", "嗷呜", "roar"], ["1F405", "嗷呜", "roar"], ["1F43A", "嗷呜", "howl"],
+  ["1F411", "咩咩", "baa baa"], ["1F410", "咩咩", "maa"],
+  ["1F414", "咯咯哒", "cluck cluck"], ["1F413", "喔喔喔", "cock-a-doodle-doo"],
+  ["1F424", "叽叽", "cheep cheep"], ["1F425", "叽叽", "cheep cheep"], ["1F423", "叽叽", "cheep cheep"],
+  ["1F426", "叽叽喳喳", "tweet tweet"], ["1F989", "咕咕", "hoot hoot"], ["1F986", "嘎嘎", "quack quack"],
+  ["1F438", "呱呱", "ribbit"], ["1F41D", "嗡嗡", "buzz"], ["1F40D", "嘶嘶", "hiss"],
+  ["1F435", "吱吱", "ooh ooh ah ah"], ["1F412", "吱吱", "ooh ooh ah ah"],
+  ["1F697", "嘀嘀", "beep beep"], ["1F695", "嘀嘀", "beep beep"], ["1F68C", "嘀嘀", "beep beep"], ["1F69A", "嘀嘀", "honk honk"],
+  ["1F692", "呜哇呜哇", "wee-oo wee-oo"], ["1F691", "呜哇呜哇", "wee-oo wee-oo"], ["1F693", "呜哇呜哇", "wee-oo wee-oo"],
+  ["1F682", "呜呜", "choo choo"], ["1F6A2", "呜呜", "toot toot"], ["1F6B2", "叮铃铃", "ring ring"],
+  ["1F3CD", "轰轰", "vroom vroom"], ["1F69C", "突突突", "putt putt"], ["1F681", "突突突", "chop chop chop"], ["2708", "嗡嗡", "zoom"],
+  ["1F941", "咚咚咚", "boom boom"], ["1F514", "叮当", "ding dong"], ["23F0", "叮铃铃", "ring ring"], ["1F4DE", "叮铃铃", "ring ring"],
+  ["1F570", "滴答滴答", "tick tock"], ["1F4A7", "滴答", "drip drop"], ["1F30A", "哗啦啦", "splash"],
+  ["1F329", "轰隆隆", "boom"], ["1F44F", "啪啪啪", "clap clap"], ["1F927", "阿嚏", "achoo"], ["1F634", "呼噜噜", "snore"],
+].map(([hexcode, zh, en]) => [hexcode, { zh, en }]));
+
 // Short, familiar game names are independent of the browsing dictionary.
+// The last two columns build a first phrase: a Chinese measure word ("一只小狗") and an English article ("an apple").
 const GAME_THEMES = ["animals", "ocean", "produce", "food", "transport", "nature", "home", "play", "feelings"];
 
 const GAME_WORDS = [
-  ["1F436", "animals", "小狗", "dog"],
-  ["1F431", "animals", "小猫", "cat"],
-  ["1F430", "animals", "兔子", "rabbit"],
-  ["1F42E", "animals", "奶牛", "cow"],
-  ["1F437", "animals", "小猪", "pig"],
-  ["1F434", "animals", "马", "horse"],
-  ["1F42D", "animals", "老鼠", "mouse"],
-  ["1F98B", "animals", "蝴蝶", "butterfly"],
-  ["1F43B", "animals", "棕熊", "brown bear"],
-  ["1F43C", "animals", "熊猫", "panda"],
-  ["1F428", "animals", "考拉", "koala"],
-  ["1F981", "animals", "狮子", "lion"],
-  ["1F420", "ocean", "热带鱼", "tropical fish"],
-  ["1F42C", "ocean", "海豚", "dolphin"],
-  ["1F433", "ocean", "鲸鱼", "whale"],
-  ["1F988", "ocean", "鲨鱼", "shark"],
-  ["1F419", "ocean", "章鱼", "octopus"],
-  ["1F991", "ocean", "乌贼", "squid"],
-  ["1F980", "ocean", "螃蟹", "crab"],
-  ["1F99E", "ocean", "龙虾", "lobster"],
-  ["1F990", "ocean", "虾", "shrimp"],
-  ["1F9AD", "ocean", "海豹", "seal"],
-  ["1FABC", "ocean", "水母", "jellyfish"],
-  ["1FAB8", "ocean", "珊瑚", "coral"],
-  ["1F34E", "produce", "苹果", "apple"],
-  ["1F34C", "produce", "香蕉", "banana"],
-  ["1F349", "produce", "西瓜", "watermelon"],
-  ["1F353", "produce", "草莓", "strawberry"],
-  ["1F347", "produce", "葡萄", "grapes"],
-  ["1F34D", "produce", "菠萝", "pineapple"],
-  ["1F955", "produce", "胡萝卜", "carrot"],
-  ["1F33D", "produce", "玉米", "corn"],
-  ["1F966", "produce", "西兰花", "broccoli"],
-  ["1F345", "produce", "西红柿", "tomato"],
-  ["1F954", "produce", "土豆", "potato"],
-  ["1F346", "produce", "茄子", "eggplant"],
-  ["1F355", "food", "披萨", "pizza"],
-  ["1F354", "food", "汉堡", "burger"],
-  ["1F35F", "food", "薯条", "fries"],
-  ["1F32D", "food", "热狗", "hot dog"],
-  ["1F32F", "food", "卷饼", "burrito"],
-  ["1F96A", "food", "三明治", "sandwich"],
-  ["1F363", "food", "寿司", "sushi"],
-  ["1F35C", "food", "面条", "noodles"],
-  ["1F36A", "food", "饼干", "cookie"],
-  ["1F366", "food", "冰淇淋", "ice cream"],
-  ["1F95B", "food", "牛奶", "milk"],
-  ["1F9C3", "food", "果汁盒", "juice box"],
-  ["1F697", "transport", "汽车", "car"],
-  ["1F695", "transport", "出租车", "taxi"],
-  ["1F68C", "transport", "公交车", "bus"],
-  ["1F69A", "transport", "货车", "truck"],
-  ["1F69C", "transport", "拖拉机", "tractor"],
-  ["1F6B2", "transport", "自行车", "bicycle"],
-  ["1F6F4", "transport", "滑板车", "scooter"],
-  ["1F3CD", "transport", "摩托车", "motorcycle"],
-  ["1F682", "transport", "火车", "train"],
-  ["2708", "transport", "飞机", "airplane"],
-  ["1F681", "transport", "直升机", "helicopter"],
-  ["1F6A2", "transport", "轮船", "ship"],
-  ["2600", "nature", "太阳", "sun"],
-  ["1F319", "nature", "月亮", "moon"],
-  ["2601", "nature", "云", "cloud"],
-  ["1F308", "nature", "彩虹", "rainbow"],
-  ["2744", "nature", "雪花", "snowflake"],
-  ["1F30A", "nature", "浪花", "wave"],
-  ["1F30B", "nature", "火山", "volcano"],
-  ["1F333", "nature", "树", "tree"],
-  ["1F33C", "nature", "花", "flower"],
-  ["1F335", "nature", "仙人掌", "cactus"],
-  ["1F344", "nature", "蘑菇", "mushroom"],
-  ["1F4A7", "nature", "水滴", "water drop"],
-  ["1F3E0", "home", "房子", "house"],
-  ["1FA91", "home", "椅子", "chair"],
-  ["1F6CF", "home", "床", "bed"],
-  ["1F6C1", "home", "浴缸", "bathtub"],
-  ["1F511", "home", "钥匙", "key"],
-  ["1F4A1", "home", "灯泡", "light bulb"],
-  ["1F455", "home", "T恤", "T-shirt"],
-  ["1F456", "home", "牛仔裤", "jeans"],
-  ["1F457", "home", "连衣裙", "dress"],
-  ["1F45F", "home", "鞋", "shoe"],
-  ["1F9E2", "home", "帽子", "hat"],
-  ["1F392", "home", "书包", "backpack"],
-  ["1F9F8", "play", "玩具熊", "teddy bear"],
-  ["1FA80", "play", "悠悠球", "yo-yo"],
-  ["1FA81", "play", "风筝", "kite"],
-  ["1F9E9", "play", "拼图", "puzzle"],
-  ["1F3C0", "play", "篮球", "basketball"],
-  ["26BD", "play", "足球", "soccer ball"],
-  ["1F381", "play", "礼物", "gift"],
-  ["1F3BE", "play", "网球", "tennis ball"],
-  ["1F3B8", "play", "吉他", "guitar"],
-  ["1F3B9", "play", "琴键", "piano keys"],
-  ["1F941", "play", "鼓", "drum"],
-  ["1F3A4", "play", "麦克风", "microphone"],
-  ["1F600", "feelings", "开心的脸", "happy face"],
-  ["1F622", "feelings", "难过的脸", "sad face"],
-  ["1F620", "feelings", "生气的脸", "angry face"],
-  ["1F628", "feelings", "害怕的脸", "scared face"],
-  ["1F62E", "feelings", "惊讶的脸", "surprised face"],
-  ["1F634", "feelings", "睡着的脸", "sleeping face"],
-  ["1F60B", "feelings", "馋馋的脸", "yummy face"],
-  ["1F976", "feelings", "冷冷的脸", "cold face"],
-  ["1F975", "feelings", "热热的脸", "hot face"],
-].map(([hexcode, theme, zh, en]) => ({ hexcode, theme, labels: { zh, en } }));
+  ["1F436", "animals", "小狗", "dog", "只", "a"],
+  ["1F431", "animals", "小猫", "cat", "只", "a"],
+  ["1F430", "animals", "兔子", "rabbit", "只", "a"],
+  ["1F42E", "animals", "奶牛", "cow", "头", "a"],
+  ["1F437", "animals", "小猪", "pig", "只", "a"],
+  ["1F434", "animals", "马", "horse", "匹", "a"],
+  ["1F42D", "animals", "老鼠", "mouse", "只", "a"],
+  ["1F98B", "animals", "蝴蝶", "butterfly", "只", "a"],
+  ["1F43B", "animals", "棕熊", "brown bear", "只", "a"],
+  ["1F43C", "animals", "熊猫", "panda", "只", "a"],
+  ["1F428", "animals", "考拉", "koala", "只", "a"],
+  ["1F981", "animals", "狮子", "lion", "头", "a"],
+  ["1F438", "animals", "青蛙", "frog", "只", "a"],
+  ["1F418", "animals", "大象", "elephant", "头", "an"],
+  ["1F41C", "animals", "蚂蚁", "ant", "只", "an"],
+  ["1F420", "ocean", "热带鱼", "tropical fish", "条", "a"],
+  ["1F42C", "ocean", "海豚", "dolphin", "只", "a"],
+  ["1F433", "ocean", "鲸鱼", "whale", "头", "a"],
+  ["1F988", "ocean", "鲨鱼", "shark", "条", "a"],
+  ["1F419", "ocean", "章鱼", "octopus", "只", "an"],
+  ["1F991", "ocean", "乌贼", "squid", "只", "a"],
+  ["1F980", "ocean", "螃蟹", "crab", "只", "a"],
+  ["1F99E", "ocean", "龙虾", "lobster", "只", "a"],
+  ["1F990", "ocean", "虾", "shrimp", "只", "a"],
+  ["1F9AD", "ocean", "海豹", "seal", "只", "a"],
+  ["1FABC", "ocean", "水母", "jellyfish", "只", "a"],
+  ["1FAB8", "ocean", "珊瑚", "coral", "片", "some"],
+  ["1F34E", "produce", "苹果", "apple", "个", "an"],
+  ["1F34C", "produce", "香蕉", "banana", "根", "a"],
+  ["1F349", "produce", "西瓜", "watermelon", "个", "a"],
+  ["1F353", "produce", "草莓", "strawberry", "颗", "a"],
+  ["1F347", "produce", "葡萄", "grapes", "串", "a bunch of"],
+  ["1F34D", "produce", "菠萝", "pineapple", "个", "a"],
+  ["1F955", "produce", "胡萝卜", "carrot", "根", "a"],
+  ["1F33D", "produce", "玉米", "corn", "根", "an ear of"],
+  ["1F966", "produce", "西兰花", "broccoli", "棵", "some"],
+  ["1F345", "produce", "西红柿", "tomato", "个", "a"],
+  ["1F954", "produce", "土豆", "potato", "个", "a"],
+  ["1F346", "produce", "茄子", "eggplant", "根", "an"],
+  ["1F355", "food", "披萨", "pizza", "块", "a slice of"],
+  ["1F354", "food", "汉堡", "burger", "个", "a"],
+  ["1F35F", "food", "薯条", "fries", "包", "some"],
+  ["1F32D", "food", "热狗", "hot dog", "根", "a"],
+  ["1F32F", "food", "卷饼", "burrito", "个", "a"],
+  ["1F96A", "food", "三明治", "sandwich", "个", "a"],
+  ["1F363", "food", "寿司", "sushi", "块", "a piece of"],
+  ["1F35C", "food", "面条", "noodles", "碗", "a bowl of"],
+  ["1F36A", "food", "饼干", "cookie", "块", "a"],
+  ["1F366", "food", "冰淇淋", "ice cream", "个", "an"],
+  ["1F95B", "food", "牛奶", "milk", "杯", "a glass of"],
+  ["1F9C3", "food", "果汁盒", "juice box", "个", "a"],
+  ["1F697", "transport", "汽车", "car", "辆", "a"],
+  ["1F695", "transport", "出租车", "taxi", "辆", "a"],
+  ["1F68C", "transport", "公交车", "bus", "辆", "a"],
+  ["1F69A", "transport", "货车", "truck", "辆", "a"],
+  ["1F69C", "transport", "拖拉机", "tractor", "辆", "a"],
+  ["1F6B2", "transport", "自行车", "bicycle", "辆", "a"],
+  ["1F6F4", "transport", "滑板车", "scooter", "辆", "a"],
+  ["1F3CD", "transport", "摩托车", "motorcycle", "辆", "a"],
+  ["1F682", "transport", "火车", "train", "列", "a"],
+  ["2708", "transport", "飞机", "airplane", "架", "an"],
+  ["1F681", "transport", "直升机", "helicopter", "架", "a"],
+  ["1F6A2", "transport", "轮船", "ship", "艘", "a"],
+  ["2600", "nature", "太阳", "sun", "", "the"],
+  ["1F319", "nature", "月亮", "moon", "弯", "the"],
+  ["2601", "nature", "云", "cloud", "朵", "a"],
+  ["1F308", "nature", "彩虹", "rainbow", "道", "a"],
+  ["2744", "nature", "雪花", "snowflake", "片", "a"],
+  ["1F30A", "nature", "浪花", "wave", "朵", "a"],
+  ["1F30B", "nature", "火山", "volcano", "座", "a"],
+  ["1F333", "nature", "树", "tree", "棵", "a"],
+  ["1F33C", "nature", "花", "flower", "朵", "a"],
+  ["1F335", "nature", "仙人掌", "cactus", "棵", "a"],
+  ["1F344", "nature", "蘑菇", "mushroom", "朵", "a"],
+  ["1F4A7", "nature", "水滴", "water drop", "颗", "a"],
+  ["1F3E0", "home", "房子", "house", "座", "a"],
+  ["1FA91", "home", "椅子", "chair", "把", "a"],
+  ["1F6CF", "home", "床", "bed", "张", "a"],
+  ["1F6C1", "home", "浴缸", "bathtub", "个", "a"],
+  ["1F511", "home", "钥匙", "key", "把", "a"],
+  ["1F4A1", "home", "灯泡", "light bulb", "个", "a"],
+  ["1F455", "home", "T恤", "T-shirt", "件", "a"],
+  ["1F456", "home", "牛仔裤", "jeans", "条", "a pair of"],
+  ["1F457", "home", "连衣裙", "dress", "条", "a"],
+  ["1F45F", "home", "鞋", "shoe", "只", "a"],
+  ["1F9E2", "home", "帽子", "hat", "顶", "a"],
+  ["1F392", "home", "书包", "backpack", "个", "a"],
+  ["1F9F8", "play", "玩具熊", "teddy bear", "只", "a"],
+  ["1FA80", "play", "悠悠球", "yo-yo", "个", "a"],
+  ["1FA81", "play", "风筝", "kite", "只", "a"],
+  ["1F9E9", "play", "拼图", "puzzle", "块", "a"],
+  ["1F3C0", "play", "篮球", "basketball", "个", "a"],
+  ["26BD", "play", "足球", "soccer ball", "个", "a"],
+  ["1F381", "play", "礼物", "gift", "份", "a"],
+  ["1F3BE", "play", "网球", "tennis ball", "个", "a"],
+  ["1F3B8", "play", "吉他", "guitar", "把", "a"],
+  ["1F3B9", "play", "琴键", "piano keys", "排", "some"],
+  ["1F941", "play", "鼓", "drum", "面", "a"],
+  ["1F3A4", "play", "麦克风", "microphone", "个", "a"],
+  ["1F600", "feelings", "开心的脸", "happy face", "张", "a"],
+  ["1F622", "feelings", "难过的脸", "sad face", "张", "a"],
+  ["1F620", "feelings", "生气的脸", "angry face", "张", "an"],
+  ["1F628", "feelings", "害怕的脸", "scared face", "张", "a"],
+  ["1F62E", "feelings", "惊讶的脸", "surprised face", "张", "a"],
+  ["1F634", "feelings", "睡着的脸", "sleeping face", "张", "a"],
+  ["1F60B", "feelings", "馋馋的脸", "yummy face", "张", "a"],
+  ["1F976", "feelings", "冷冷的脸", "cold face", "张", "a"],
+  ["1F975", "feelings", "热热的脸", "hot face", "张", "a"],
+].map(([hexcode, theme, zh, en, measure, article]) => ({
+  hexcode,
+  theme,
+  labels: { zh, en },
+  phrases: { zh: measure ? `一${measure}${zh}` : zh, en: article ? `${article} ${en}` : en },
+  sounds: SOUNDS.get(hexcode) || null,
+}));
 
 // Short words a child would say replace the formal CLDR names ("狗脸", "dog face") when browsing too.
 const KID_LABELS = new Map([
@@ -212,6 +246,8 @@ const KID_LABELS = new Map([
   ...["1F9D1-200D-1F9D1-200D-1F9D2", "1F9D1-200D-1F9D1-200D-1F9D2-200D-1F9D2", "1F9D1-200D-1F9D2", "1F9D1-200D-1F9D2-200D-1F9D2"]
     .map((hexcode) => [hexcode, { zh: "家庭", en: "family" }]),
 ]);
+
+const WORD_PHRASES = new Map(GAME_WORDS.map((word) => [word.hexcode, word.phrases]));
 
 // Featured words first, then the rest of the curated vocabulary, then everything else.
 const DISPLAY_PRIORITY = new Map(
@@ -311,6 +347,29 @@ const GAME_QUESTIONS = [
   ["feelings-snow", "feelings", "cause", "cold-snow", "在雪地里玩了好久，冻得发抖，是哪张脸？", "You played in the snow for a long time and are shivering. Which face is it?", ["1F976"], ["1F975", "1F634", "1F60B", "1F62E"]],
   ["feelings-hot", "feelings", "dual", "hot-sun", "大太阳下跑了好久，满脸通红还冒汗，是哪张脸？", "You ran under the hot sun and your face is red and sweaty. Which face is it?", ["1F975"], ["1F976", "1F634", "1F622", "1F60B"]],
   ["feelings-not-face", "feelings", "exclusion", "feelings-exclusion", "开心的脸、难过的脸、汽车里，哪个不是表情？", "Happy face, sad face, car: which one is not a face?", ["1F697"], ["1F600", "1F622"]],
+
+  // Colors stick to things that look the same on every phone; vehicle colors differ between emoji fonts.
+  ["produce-yellow", "produce", "color", "yellow-fruit", "找一个黄色的水果。", "Find a yellow fruit.", ["1F34C"], ["1F34E", "1F347", "1F353", "1F349"]],
+  ["produce-purple", "produce", "color", "purple-fruit", "找一个紫色的水果。", "Find a purple fruit.", ["1F347"], ["1F34C", "1F34E", "1F353", "1F34D"]],
+  ["produce-orange", "produce", "color", "orange-vegetable", "找一个橙色的蔬菜。", "Find an orange vegetable.", ["1F955"], ["1F966", "1F346", "1F954", "1F33D"]],
+  ["produce-green", "produce", "color", "green-vegetable", "找一个绿色的蔬菜。", "Find a green vegetable.", ["1F966"], ["1F955", "1F346", "1F954", "1F345"]],
+  ["animals-pink", "animals", "color", "pink-animal", "哪个动物是粉红色的？", "Which animal is pink?", ["1F437"], ["1F436", "1F434", "1F43B", "1F981"]],
+  ["animals-green", "animals", "color", "green-animal", "哪个动物是绿色的？", "Which animal is green?", ["1F438"], ["1F437", "1F43B", "1F43C", "1F981"]],
+
+  // Size questions: every option is drawn the same size, so the child has to recall the real thing.
+  ["animals-biggest", "animals", "size", "biggest-animal", "哪个动物最大？", "Which animal is the biggest?", ["1F418"], ["1F436", "1F431", "1F430", "1F42D"]],
+  ["animals-smallest", "animals", "size", "smallest-animal", "哪个动物最小？", "Which animal is the smallest?", ["1F41C"], ["1F436", "1F431", "1F430", "1F42D"]],
+  ["ocean-biggest", "ocean", "size", "biggest-sea-animal", "海里哪个动物最大？", "Which sea animal is the biggest?", ["1F433"], ["1F420", "1F980", "1F990", "1F419"]],
+  ["produce-biggest", "produce", "size", "biggest-fruit", "哪个水果最大？", "Which fruit is the biggest?", ["1F349"], ["1F353", "1F34E", "1F34C", "1F347"]],
+  ["produce-smallest", "produce", "size", "smallest-fruit", "哪个水果最小？", "Which fruit is the smallest?", ["1F353"], ["1F349", "1F34D", "1F34C", "1F34E"]],
+  ["transport-biggest", "transport", "size", "biggest-vehicle", "哪个交通工具最大？", "Which vehicle is the biggest?", ["1F6A2"], ["1F6B2", "1F6F4", "1F697", "1F3CD"]],
+
+  // Opposites list only the opposite as a curated distractor, so it always sits next to the answer.
+  ["nature-day-night", "nature", "opposite", "day-night", "白天天上有太阳，那晚上天上有什么？", "The sun is in the sky in the daytime. What is in the sky at night?", ["1F319"], ["2600"]],
+  ["feelings-happy-sad", "feelings", "opposite", "happy-sad", "开心的反面是难过。哪张是难过的脸？", "Sad is the opposite of happy. Which face is sad?", ["1F622"], ["1F600"]],
+  ["animals-big-small", "animals", "opposite", "big-small", "大象很大很大，哪个动物很小很小？", "An elephant is very big. Which animal is very small?", ["1F41C"], ["1F418"]],
+  ["nature-dry-wet", "nature", "opposite", "dry-wet", "仙人掌住在干干的地方，哪个是湿湿的？", "A cactus lives where it is dry. Which one is wet?", ["1F4A7"], ["1F335"]],
+  ["food-cold-hot", "food", "opposite", "cold-hot", "冰淇淋冰冰凉凉的，哪个吃的是热乎乎的？", "Ice cream is cold. Which food is hot?", ["1F35C"], ["1F366"]],
 ].map(([id, theme, type, concept, zh, en, answers, distractors]) => ({
   id,
   theme,
@@ -399,6 +458,7 @@ const FALLBACK_DATA = {
 const dom = {
   heroTapArea: document.querySelector("#heroTapArea"),
   heroEmoji: document.querySelector("#heroEmoji"),
+  heroSound: document.querySelector("#heroSound"),
   heroYoutubeLink: document.querySelector("#heroYoutubeLink"),
   heroWordings: document.querySelector("#heroWordings"),
   appCard: document.querySelector(".app-card"),
@@ -565,6 +625,8 @@ function mergeDatasets() {
           zh: [...(zh?.tags || []), zh?.label].filter(Boolean),
         },
       };
+      item.phrases = WORD_PHRASES.get(hexcode) || item.labels;
+      item.sounds = SOUNDS.get(hexcode) || null;
       item.searchText = getAllSearchText(item);
       item.compactSearchText = compactText(item.searchText);
       return item;
@@ -687,8 +749,16 @@ function renderHero() {
   dom.heroYoutubeLink.setAttribute("aria-label", `在 YouTube 搜索 ${videoQuery}`);
   dom.heroWordings.innerHTML = state.activeLanguages.map((language) => {
     const label = item.labels[language];
-    return `<span class="hero-word" lang="${language === "zh" ? "zh-CN" : "en-US"}">${escapeHtml(label)} <small>${escapeHtml(LANGUAGES[language].label)}</small></span>`;
+    const phrase = item.phrases[language];
+    // The measure word or article ("一只", "an") is shown lighter in front of the word itself.
+    const lead = phrase !== label && phrase.endsWith(label) ? phrase.slice(0, -label.length).trim() : "";
+    const leadMarkup = lead ? `<span class="hero-lead">${escapeHtml(lead)}</span>` : "";
+    return `<span class="hero-word" lang="${LANGUAGES[language].voice}">${leadMarkup}${escapeHtml(label)} <small>${escapeHtml(LANGUAGES[language].label)}</small></span>`;
   }).join("");
+  dom.heroSound.hidden = !item.sounds;
+  dom.heroSound.innerHTML = item.sounds
+    ? state.activeLanguages.map((language) => `<span lang="${LANGUAGES[language].voice}">${escapeHtml(item.sounds[language])}</span>`).join("")
+    : "";
   dom.activeLanguageSummary.textContent = activeLanguageText();
   dom.topbarLanguageLabel.textContent = activeLanguageShortText();
 }
@@ -936,11 +1006,22 @@ function restartAnimation(element, className) {
   element.classList.add(className);
 }
 
+// "一只小狗，汪汪！" / "a dog, woof woof!": the first phrase, then the sound when the thing makes one.
+function spokenPhrases(word) {
+  return Object.fromEntries(Object.keys(LANGUAGES).map((language) => {
+    const phrase = word.phrases[language];
+    const sound = word.sounds?.[language];
+    if (!sound) return [language, phrase];
+    return [language, language === "zh" ? `${phrase}，${sound}！` : `${phrase}, ${sound}!`];
+  }));
+}
+
 function speakCurrent() {
   const item = getCurrentRecord();
   if (!item || game.active) return;
   restartAnimation(dom.heroEmoji, "is-popping");
-  speakLabels(item.labels, {
+  if (item.sounds) restartAnimation(dom.heroSound, "is-popping");
+  speakLabels(spokenPhrases(item), {
     onStart: (label) => setNotice(`正在读：${label}`),
     onComplete: () => setNotice("再点一下，就会再读一遍。 "),
     onError: (error) => setNotice(error === "unavailable"
@@ -996,7 +1077,7 @@ function renderGameFeedback() {
   const lines = game.feedback ? [gameLanguageMarkup(game.feedback, "game-feedback-line")] : [];
   if (game.locked && game.question) {
     const words = gameAnswerLanguages().map((language) => (
-      `<span lang="${LANGUAGES[language].voice}">${escapeHtml(game.question.labels[language])}</span>`
+      `<span lang="${LANGUAGES[language].voice}">${escapeHtml(game.question.phrases[language])}</span>`
     )).join(" · ");
     lines.push(`<span class="game-feedback-word"><span aria-hidden="true">${escapeHtml(game.question.emoji)}</span> ${words}</span>`);
   }
@@ -1109,9 +1190,10 @@ function speakGame(labels, onComplete = () => {}, languages = [game.language]) {
 
 function speakGameSuccess(onComplete) {
   const [first, ...others] = gameAnswerLanguages();
-  const labels = { [first]: `${game.feedback[first]} ${game.question.labels[first]}` };
+  const spoken = spokenPhrases(game.question);
+  const labels = { [first]: `${game.feedback[first]} ${spoken[first]}` };
   others.forEach((language) => {
-    labels[language] = game.question.labels[language];
+    labels[language] = spoken[language];
   });
   speakGame(labels, onComplete, [first, ...others]);
 }
