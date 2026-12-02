@@ -96,11 +96,14 @@
             <button class="category-chip is-active" type="button" data-category="all" aria-pressed="true">
               <span aria-hidden="true">✨</span> 全部
             </button>
+            <button class="category-chip" type="button" data-category="feelings" aria-pressed="false">
+              <span aria-hidden="true">😊</span> 心情
+            </button>
             <button class="category-chip" type="button" data-category="people" aria-pressed="false">
-              <span aria-hidden="true">🙂</span> 人和身体
+              <span aria-hidden="true">👋</span> 人和身体
             </button>
             <button class="category-chip" type="button" data-category="animals" aria-pressed="false">
-              <span aria-hidden="true">🐻</span> 动物
+              <span aria-hidden="true">🐻</span> 动植物
             </button>
             <button class="category-chip" type="button" data-category="food" aria-pressed="false">
               <span aria-hidden="true">🍓</span> 食物
@@ -139,6 +142,7 @@
               <p class="section-kicker">听一听 · 找一找</p>
               <h1 id="gameTitle">找一找</h1>
             </div>
+            <span class="game-star-count" id="gameStarCount" role="status" aria-label="已经收集 0 颗星星">⭐ 0</span>
           </header>
 
           <div class="game-language-picker" id="gameLanguagePicker" role="radiogroup" aria-labelledby="gameLanguageCaption">
@@ -164,6 +168,7 @@
                 <option value="nature">自然</option>
                 <option value="home">家居衣物</option>
                 <option value="play">玩乐</option>
+                <option value="feelings">心情</option>
               </select>
             </label>
 

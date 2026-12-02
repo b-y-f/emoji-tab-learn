@@ -12,6 +12,7 @@ const LANGUAGES = {
 };
 
 const GROUPS = {
+  feelings: new Set([0]),
   people: new Set([1]),
   animals: new Set([3]),
   food: new Set([4]),
@@ -23,6 +24,22 @@ const GROUPS = {
 };
 
 const SKIN_TONE_CODES = new Set(["1F3FB", "1F3FC", "1F3FD", "1F3FE", "1F3FF"]);
+
+// Adult, violent or frightening emoji stay out of a toddler's reach.
+const HIDDEN_HEXCODES = new Set([
+  "1F595", // middle finger
+  "1F37A", "1F37B", "1F377", "1F378", "1F379", "1F37E", "1F942", "1F943", "1F376", // alcohol
+  "1F6AC", // cigarette
+  "1F489", "1FA78", // syringe, drop of blood
+  "26B0", "26B1", "1FAA6", "1F480", "2620", // death
+  "1F4A3", "1F5E1", "2694", // weapons
+  "1F51E", "1F3B0", // no one under eighteen, slot machine
+  "1F92C", // face with symbols on mouth
+]);
+
+const SETTINGS_KEY = "tap-read-settings-v1";
+const SEARCH_RESULT_LIMIT = 20;
+const STAR_MILESTONE = 5;
 
 const VOICE_PREFERENCES = {
   en: [
@@ -68,7 +85,7 @@ const FEATURED_HEXCODES = [
 ];
 
 // Short, familiar game names are independent of the browsing dictionary.
-const GAME_THEMES = ["animals", "ocean", "produce", "food", "transport", "nature", "home", "play"];
+const GAME_THEMES = ["animals", "ocean", "produce", "food", "transport", "nature", "home", "play", "feelings"];
 
 const GAME_WORDS = [
   ["1F436", "animals", "小狗", "dog"],
@@ -167,7 +184,39 @@ const GAME_WORDS = [
   ["1F3B9", "play", "琴键", "piano keys"],
   ["1F941", "play", "鼓", "drum"],
   ["1F3A4", "play", "麦克风", "microphone"],
+  ["1F600", "feelings", "开心的脸", "happy face"],
+  ["1F622", "feelings", "难过的脸", "sad face"],
+  ["1F620", "feelings", "生气的脸", "angry face"],
+  ["1F628", "feelings", "害怕的脸", "scared face"],
+  ["1F62E", "feelings", "惊讶的脸", "surprised face"],
+  ["1F634", "feelings", "睡着的脸", "sleeping face"],
+  ["1F60B", "feelings", "馋馋的脸", "yummy face"],
+  ["1F976", "feelings", "冷冷的脸", "cold face"],
+  ["1F975", "feelings", "热热的脸", "hot face"],
 ].map(([hexcode, theme, zh, en]) => ({ hexcode, theme, labels: { zh, en } }));
+
+// Short words a child would say replace the formal CLDR names ("狗脸", "dog face") when browsing too.
+const KID_LABELS = new Map([
+  ...GAME_WORDS.map((word) => [word.hexcode, word.labels]),
+  ["1F435", { zh: "猴子", en: "monkey" }],
+  ["1F42F", { zh: "老虎", en: "tiger" }],
+  ["1F432", { zh: "龙", en: "dragon" }],
+  ["1F964", { zh: "吸管杯", en: "cup with straw" }],
+  // CLDR puts a colon in only one language here, so trimming alone would pair mismatched names.
+  ["1F471", { zh: "金发的人", en: "blond person" }],
+  ["1F471-200D-2640-FE0F", { zh: "金发女人", en: "blond woman" }],
+  ["1F471-200D-2642-FE0F", { zh: "金发男人", en: "blond man" }],
+  ["1F9D4", { zh: "有胡子的人", en: "person with a beard" }],
+  ["1F9D4-200D-2640-FE0F", { zh: "有胡子的女人", en: "woman with a beard" }],
+  ["1F9D4-200D-2642-FE0F", { zh: "有胡子的男人", en: "man with a beard" }],
+  ...["1F9D1-200D-1F9D1-200D-1F9D2", "1F9D1-200D-1F9D1-200D-1F9D2-200D-1F9D2", "1F9D1-200D-1F9D2", "1F9D1-200D-1F9D2-200D-1F9D2"]
+    .map((hexcode) => [hexcode, { zh: "家庭", en: "family" }]),
+]);
+
+// Featured words first, then the rest of the curated vocabulary, then everything else.
+const DISPLAY_PRIORITY = new Map(
+  [...new Set([...FEATURED_HEXCODES, ...GAME_WORDS.map((word) => word.hexcode)])].map((hexcode, index) => [hexcode, index]),
+);
 
 // Curated concept questions: each row has one reviewed answer and intentional distractors.
 // `type` and `concept` let the deck keep adjacent questions varied without changing the UI.
@@ -251,6 +300,17 @@ const GAME_QUESTIONS = [
   ["play-piano", "play", "function", "piano-keys", "想用手指按一排黑白琴键，应该找哪个？", "Which one do you play by pressing rows of black and white keys?", ["1F3B9"], ["1F3B8", "1F941", "1F3A4", "1F9E9"]],
   ["play-microphone", "play", "function", "microphone-sing", "唱歌时想把声音放大，最需要哪个？", "Which one helps make your voice louder when you sing?", ["1F3A4"], ["1F3B8", "1F3B9", "1F941", "1FA80"]],
   ["play-not-ball", "play", "exclusion", "play-exclusion", "篮球、网球、拼图里，哪个不是球？", "Basketball, tennis ball, puzzle: which one is not a ball?", ["1F9E9"], ["1F3C0", "1F3BE"]],
+
+  ["feelings-gift", "feelings", "scene", "happy-gift", "收到最喜欢的礼物，会是哪张脸？", "You get your favorite present. Which face fits?", ["1F600"], ["1F622", "1F620", "1F628", "1F634"]],
+  ["feelings-broken-toy", "feelings", "cause", "sad-toy", "心爱的玩具坏了，可能会是哪张脸？", "Your favorite toy broke. Which face might you make?", ["1F622"], ["1F600", "1F60B", "1F634", "1F975"]],
+  ["feelings-tower", "feelings", "cause", "angry-tower", "辛辛苦苦搭好的积木被推倒了，可能会是哪张脸？", "Someone knocks down the block tower you worked hard on. Which face might you make?", ["1F620"], ["1F600", "1F60B", "1F634", "1F976"]],
+  ["feelings-thunder", "feelings", "scene", "scared-thunder", "外面突然打了一声大雷，吓了一跳，是哪张脸？", "A loud thunderclap suddenly booms outside. Which face shows being scared?", ["1F628"], ["1F600", "1F60B", "1F634", "1F975"]],
+  ["feelings-surprise", "feelings", "dual", "surprise-mouth", "突然看到大惊喜，嘴巴张得圆圆的，是哪张脸？", "A big surprise appears and your mouth opens into an O. Which face is it?", ["1F62E"], ["1F634", "1F60B", "1F622", "1F976"]],
+  ["feelings-bedtime", "feelings", "scene", "sleep-night", "晚上躺在床上，闭着眼睛睡着了，是哪张脸？", "You are in bed at night with your eyes closed, fast asleep. Which face is it?", ["1F634"], ["1F600", "1F620", "1F62E", "1F60B"]],
+  ["feelings-cake", "feelings", "relation", "yummy-cake", "吃到香甜的蛋糕，舔舔嘴巴，是哪张脸？", "You eat a sweet cake and lick your lips. Which face is it?", ["1F60B"], ["1F622", "1F628", "1F976", "1F634"]],
+  ["feelings-snow", "feelings", "cause", "cold-snow", "在雪地里玩了好久，冻得发抖，是哪张脸？", "You played in the snow for a long time and are shivering. Which face is it?", ["1F976"], ["1F975", "1F634", "1F60B", "1F62E"]],
+  ["feelings-hot", "feelings", "dual", "hot-sun", "大太阳下跑了好久，满脸通红还冒汗，是哪张脸？", "You ran under the hot sun and your face is red and sweaty. Which face is it?", ["1F975"], ["1F976", "1F634", "1F622", "1F60B"]],
+  ["feelings-not-face", "feelings", "exclusion", "feelings-exclusion", "开心的脸、难过的脸、汽车里，哪个不是表情？", "Happy face, sad face, car: which one is not a face?", ["1F697"], ["1F600", "1F622"]],
 ].map(([id, theme, type, concept, zh, en, answers, distractors]) => ({
   id,
   theme,
@@ -272,6 +332,7 @@ const GAME_MIXED_DISTRACTORS = {
   nature: ["1F697", "1F355"],
   home: ["1F34E", "1F355"],
   play: ["1F34E", "1FA91"],
+  feelings: ["1F34E", "1F697"],
 };
 
 const GAME_PRAISE = [
@@ -358,6 +419,7 @@ const dom = {
   startGameButton: document.querySelector("#startGameButton"),
   gamePanel: document.querySelector("#gamePanel"),
   gameBackButton: document.querySelector("#gameBackButton"),
+  gameStarCount: document.querySelector("#gameStarCount"),
   gameLanguagePicker: document.querySelector("#gameLanguagePicker"),
   gameThemeSelect: document.querySelector("#gameThemeSelect"),
   gameModePicker: document.querySelector("#gameModePicker"),
@@ -392,6 +454,7 @@ const game = {
   pools: {},
   questionPools: {},
   deck: [],
+  entry: null,
   question: null,
   prompt: null,
   options: [],
@@ -401,6 +464,7 @@ const game = {
   run: 0,
   timers: [],
   praiseIndex: 0,
+  stars: 0,
   homeScrollY: 0,
 };
 
@@ -451,11 +515,26 @@ function isSkinToneRelated(item) {
   return String(item.hexcode).split("-").some((part) => SKIN_TONE_CODES.has(part.toUpperCase()));
 }
 
+function isHiddenForKids(item) {
+  // Ungrouped regional letters, hair components and "facing right" duplicates add noise, not words.
+  return item.group === undefined
+    || item.group === 2
+    || HIDDEN_HEXCODES.has(item.hexcode)
+    || String(item.hexcode).includes("-200D-27A1");
+}
+
 function prepareDataset(dataset) {
   return dataset.flatMap((item) => {
     const { skins, ...base } = item;
     return [base, ...(Array.isArray(skins) ? skins : [])];
-  }).filter((item) => !isSkinToneRelated(item));
+  }).filter((item) => !isSkinToneRelated(item) && !isHiddenForKids(item));
+}
+
+function readableLabel(label) {
+  if (!label) return "";
+  // "flag: China" and "keycap: 3" keep the part a child should hear; "family: man, woman" keeps "family".
+  const prefixed = label.match(/^(?:flag|旗|keycap|按键)\s*[:：]\s*(.+)$/);
+  return prefixed ? prefixed[1] : label.split(/\s*[:：]\s*/)[0];
 }
 
 function mergeDatasets() {
@@ -470,18 +549,20 @@ function mergeDatasets() {
       const en = state.byHexcode.en.get(hexcode);
       const zh = state.byHexcode.zh.get(hexcode);
       const source = en || zh;
+      const kidLabels = KID_LABELS.get(hexcode);
       const item = {
         hexcode,
         emoji: source?.unicode || source?.emoji || "❔",
         group: source?.group ?? zh?.group ?? 8,
         order: source?.order ?? zh?.order ?? Number.MAX_SAFE_INTEGER,
         labels: {
-          en: en?.label || zh?.label || "emoji",
-          zh: zh?.label || en?.label || "Emoji",
+          en: kidLabels?.en || readableLabel(en?.label) || readableLabel(zh?.label) || "emoji",
+          zh: kidLabels?.zh || readableLabel(zh?.label) || readableLabel(en?.label) || "Emoji",
         },
+        // The original CLDR names stay searchable after the display names are simplified.
         tags: {
-          en: en?.tags || [],
-          zh: zh?.tags || [],
+          en: [...(en?.tags || []), en?.label].filter(Boolean),
+          zh: [...(zh?.tags || []), zh?.label].filter(Boolean),
         },
       };
       item.searchText = getAllSearchText(item);
@@ -496,8 +577,7 @@ function mergeDatasets() {
 }
 
 function featuredScore(item) {
-  const index = FEATURED_HEXCODES.indexOf(item.hexcode);
-  return index === -1 ? FEATURED_HEXCODES.length + 1 : index;
+  return DISPLAY_PRIORITY.get(item.hexcode) ?? DISPLAY_PRIORITY.size + 1;
 }
 
 function sortForDisplay(items) {
@@ -576,7 +656,7 @@ function getVisibleRecords() {
     : scoredRecords;
 
   return strongMatches
-    .slice(0, 5)
+    .slice(0, SEARCH_RESULT_LIMIT)
     .map(({ item }) => item);
 }
 
@@ -602,8 +682,9 @@ function renderHero() {
 
   dom.heroEmoji.textContent = item.emoji;
   dom.heroTapArea.setAttribute("aria-label", `点击朗读 ${selectedLabels(item).join(" / ")}`);
-  dom.heroYoutubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.labels.en)}`;
-  dom.heroYoutubeLink.setAttribute("aria-label", `在 YouTube 搜索 ${item.labels.en}`);
+  const videoQuery = `${item.labels.en} for kids`;
+  dom.heroYoutubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(videoQuery)}`;
+  dom.heroYoutubeLink.setAttribute("aria-label", `在 YouTube 搜索 ${videoQuery}`);
   dom.heroWordings.innerHTML = state.activeLanguages.map((language) => {
     const label = item.labels[language];
     return `<span class="hero-word" lang="${language === "zh" ? "zh-CN" : "en-US"}">${escapeHtml(label)} <small>${escapeHtml(LANGUAGES[language].label)}</small></span>`;
@@ -641,7 +722,9 @@ function renderGrid() {
   dom.emojiGrid.setAttribute("aria-busy", "false");
 
   if (!records.length) {
-    dom.emojiGrid.innerHTML = "";
+    const query = state.query.trim();
+    const hint = state.category === "all" ? "换个词试试吧" : "换个词，或者切到「全部」试试";
+    dom.emojiGrid.innerHTML = `<div class="grid-empty">${query ? `🔍 没找到「${escapeHtml(query)}」，${hint}` : "这个分类暂时没有 Emoji"}</div>`;
     return;
   }
 
@@ -657,6 +740,51 @@ function renderGrid() {
 
 function setNotice(message) {
   dom.speechNote.textContent = message;
+}
+
+function orderedLanguages(languages) {
+  return Object.keys(LANGUAGES).filter((language) => languages.includes(language));
+}
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SETTINGS_KEY));
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSettings() {
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      languages: state.activeLanguages,
+      gameLanguage: game.language,
+      gameTheme: game.theme,
+      gameMode: game.mode,
+      stars: game.stars,
+    }));
+  } catch {
+    // Private browsing can refuse storage; everything still works for this visit.
+  }
+}
+
+function restoreLanguageSettings(saved) {
+  const languages = Array.isArray(saved.languages) ? orderedLanguages(saved.languages) : [];
+  if (languages.length) state.activeLanguages = languages;
+}
+
+function restoreGameSettings(saved) {
+  if (Object.keys(LANGUAGES).includes(saved.gameLanguage)) game.language = saved.gameLanguage;
+  if (Number.isInteger(saved.stars) && saved.stars > 0) game.stars = saved.stars;
+  const theme = ["mixed", ...GAME_THEMES].includes(saved.gameTheme) ? saved.gameTheme : game.theme;
+  const mode = ["name", "think"].includes(saved.gameMode) ? saved.gameMode : game.mode;
+  if (gameThemeAvailable(theme, mode)) {
+    game.theme = theme;
+    game.mode = mode;
+  }
+  renderGameControls();
+  renderStarCount();
 }
 
 function setSettingsOpen(isOpen) {
@@ -802,9 +930,16 @@ function speakLabels(labels, { languages = state.activeLanguages, onStart = () =
   }
 }
 
+function restartAnimation(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
 function speakCurrent() {
   const item = getCurrentRecord();
   if (!item || game.active) return;
+  restartAnimation(dom.heroEmoji, "is-popping");
   speakLabels(item.labels, {
     onStart: (label) => setNotice(`正在读：${label}`),
     onComplete: () => setNotice("再点一下，就会再读一遍。 "),
@@ -852,9 +987,42 @@ function gameLanguageMarkup(labels, className) {
   return `<span class="${className}" lang="${LANGUAGES[game.language].voice}">${escapeHtml(labels[game.language])}</span>`;
 }
 
+// After a correct answer the word is repeated in the home screen's other language, if one is selected.
+function gameAnswerLanguages() {
+  return [game.language, ...state.activeLanguages.filter((language) => language !== game.language)];
+}
+
 function renderGameFeedback() {
-  dom.gameFeedback.innerHTML = game.feedback ? gameLanguageMarkup(game.feedback, "game-feedback-line") : "";
+  const lines = game.feedback ? [gameLanguageMarkup(game.feedback, "game-feedback-line")] : [];
+  if (game.locked && game.question) {
+    const words = gameAnswerLanguages().map((language) => (
+      `<span lang="${LANGUAGES[language].voice}">${escapeHtml(game.question.labels[language])}</span>`
+    )).join(" · ");
+    lines.push(`<span class="game-feedback-word"><span aria-hidden="true">${escapeHtml(game.question.emoji)}</span> ${words}</span>`);
+  }
+  dom.gameFeedback.innerHTML = lines.join("");
   dom.gameFeedback.classList.toggle("is-success", game.locked);
+}
+
+function renderStarCount() {
+  dom.gameStarCount.textContent = `⭐ ${game.stars}`;
+  dom.gameStarCount.setAttribute("aria-label", `已经收集 ${game.stars} 颗星星`);
+}
+
+function celebrateMilestone() {
+  // A burst of stars every few right answers; it removes itself when its last animation ends.
+  dom.gamePanel.querySelector(".game-burst")?.remove();
+  const burst = document.createElement("div");
+  burst.className = "game-burst";
+  burst.setAttribute("aria-hidden", "true");
+  const pieces = ["⭐", "🌟", "✨", game.question.emoji];
+  burst.innerHTML = Array.from({ length: 14 }, (_, index) => {
+    const angle = (index / 14) * Math.PI * 2;
+    const distance = 110 + (index % 3) * 34;
+    return `<span style="--burst-x:${Math.round(Math.cos(angle) * distance)}px;--burst-y:${Math.round(Math.sin(angle) * distance)}px;animation-delay:${index * 25}ms">${escapeHtml(pieces[index % pieces.length])}</span>`;
+  }).join("");
+  burst.lastElementChild.addEventListener("animationend", () => burst.remove());
+  dom.gamePanel.append(burst);
 }
 
 function renderGameText() {
@@ -918,11 +1086,11 @@ function playGameFeedbackTone(isCorrect) {
   }
 }
 
-function speakGame(labels, onComplete = () => {}) {
+function speakGame(labels, onComplete = () => {}, languages = [game.language]) {
   const run = game.run;
   dom.gameSpeechNote.hidden = true;
   speakLabels(labels, {
-    languages: [game.language],
+    languages,
     onComplete: () => {
       if (game.active && run === game.run) onComplete();
     },
@@ -937,6 +1105,15 @@ function speakGame(labels, onComplete = () => {}) {
       onComplete();
     },
   });
+}
+
+function speakGameSuccess(onComplete) {
+  const [first, ...others] = gameAnswerLanguages();
+  const labels = { [first]: `${game.feedback[first]} ${game.question.labels[first]}` };
+  others.forEach((language) => {
+    labels[language] = game.question.labels[language];
+  });
+  speakGame(labels, onComplete, [first, ...others]);
 }
 
 function gameQuestionLabels() {
@@ -1010,6 +1187,7 @@ function nextGameQuestion() {
   const pool = game.mode === "think" ? game.questionPools[game.theme] : game.pools[game.theme];
   cancelGameActivity();
   const entry = takeNextGameEntry(pool);
+  game.entry = entry;
   game.prompt = game.mode === "think" ? entry : null;
   game.question = game.prompt ? shuffled(game.prompt.answers)[0] : entry;
   const sameThemeDistractors = game.prompt
@@ -1020,7 +1198,8 @@ function nextGameQuestion() {
     : [];
   const candidates = game.prompt
     ? (game.theme === "mixed"
-      ? [...crossThemeDistractors, ...sameThemeDistractors]
+      // One cross-theme option keeps mixed rounds varied; a same-theme near miss keeps the clue worth hearing.
+      ? [...crossThemeDistractors.slice(0, 1), ...sameThemeDistractors, ...crossThemeDistractors.slice(1)]
       : [...sameThemeDistractors, ...crossThemeDistractors])
     : shuffled(pool.filter((word) => word.hexcode !== game.question.hexcode));
   const distractors = candidates.slice(0, 2);
@@ -1055,6 +1234,7 @@ function exitGame() {
   if (!game.active) return;
   game.active = false;
   cancelGameActivity();
+  dom.gamePanel.querySelector(".game-burst")?.remove();
   dom.gamePanel.hidden = true;
   dom.learnPanel.hidden = false;
   dom.explorePanel.hidden = false;
@@ -1067,6 +1247,7 @@ function changeGameTheme(theme) {
   if (!game.active || theme === game.theme || !gameThemeAvailable(theme)) return;
   game.theme = theme;
   game.deck = [];
+  saveSettings();
   renderGameControls();
   nextGameQuestion();
 }
@@ -1075,6 +1256,7 @@ function changeGameMode(mode) {
   if (!game.active || mode === game.mode || !gameThemeAvailable(game.theme, mode)) return;
   game.mode = mode;
   game.deck = [];
+  saveSettings();
   renderGameControls();
   nextGameQuestion();
 }
@@ -1083,9 +1265,10 @@ function changeGameLanguage(language) {
   if (!game.active || language === game.language || !["zh", "en"].includes(language)) return;
   cancelGameActivity();
   game.language = language;
+  saveSettings();
   renderGameText();
   if (game.locked) {
-    continueGameAfterSpeech((done) => speakGame(game.feedback, done));
+    continueGameAfterSpeech(speakGameSuccess);
   } else {
     speakGame(gameQuestionLabels());
   }
@@ -1135,6 +1318,10 @@ function answerGame(hexcode) {
     };
     game.feedback = retry;
     renderGameFeedback();
+    // The wrong pick fades out so the child is left with fewer, clearer choices.
+    const wrongButton = dom.gameOptions.querySelector(`[data-game-hexcode="${hexcode}"]`);
+    wrongButton.disabled = true;
+    wrongButton.classList.add("is-wrong");
     if (game.mistakes === 2) {
       dom.gameOptions.querySelector(`[data-game-hexcode="${game.question.hexcode}"]`).classList.add("is-hint");
     }
@@ -1153,11 +1340,25 @@ function answerGame(hexcode) {
   const selected = dom.gameOptions.querySelector(`[data-game-hexcode="${hexcode}"]`);
   selected.classList.add("is-correct");
   selected.insertAdjacentHTML("beforeend", '<span class="game-stars" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></span>');
-  const praise = GAME_PRAISE[game.praiseIndex++ % GAME_PRAISE.length];
-  game.feedback = praise;
+  if (game.mistakes > 0) requeueMissedEntry();
+  game.stars += 1;
+  saveSettings();
+  renderStarCount();
+  restartAnimation(dom.gameStarCount, "is-bumped");
+  const isMilestone = game.stars % STAR_MILESTONE === 0;
+  game.feedback = isMilestone
+    ? { zh: `第${game.stars}颗星星！太棒了！`, en: `Star number ${game.stars}! Amazing!` }
+    : GAME_PRAISE[game.praiseIndex++ % GAME_PRAISE.length];
   renderGameFeedback();
   playGameFeedbackTone(true);
-  continueGameAfterSpeech((done) => speakGame(praise, done));
+  if (isMilestone) celebrateMilestone();
+  continueGameAfterSpeech(speakGameSuccess);
+}
+
+function requeueMissedEntry() {
+  // A missed word or question comes back a couple of rounds later; a short deck would repeat it at once.
+  if (game.deck.length < 2) return;
+  game.deck.splice(2, 0, game.entry);
 }
 
 async function loadDatasets() {
@@ -1236,8 +1437,9 @@ function bindEvents() {
       }
       state.activeLanguages = state.activeLanguages.filter((item) => item !== language);
     } else {
-      state.activeLanguages.push(language);
+      state.activeLanguages = orderedLanguages([...state.activeLanguages, language]);
     }
+    saveSettings();
     cancelSpeech();
     renderLanguagePicker();
     renderHero();
@@ -1305,6 +1507,8 @@ async function init() {
     refreshVoices();
     window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
   }
+  const saved = loadSettings();
+  restoreLanguageSettings(saved);
   await loadDatasets();
   dom.gridLoading?.remove();
   renderLanguagePicker();
@@ -1312,6 +1516,7 @@ async function init() {
   renderHero();
   renderGrid();
   prepareGamePools();
+  restoreGameSettings(saved);
   if (state.usingFallback) {
     setNotice("完整词库加载失败，当前使用内置词汇；请检查 data 文件是否完整。 ");
   }
